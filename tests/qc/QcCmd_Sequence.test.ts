@@ -81,3 +81,36 @@ test("Qc Command $sequence - door example ACT_DOOR_OPEN", () => {
     expect(ctx.autoLayers).toHaveLength(1);
     expect(ctx.autoLayers[0]).toStrictEqual({ name: "openbar", flags: [] });
 });
+
+test("Qc Command $sequence - multiline simple fadein fadeout fps", () => {
+    const doc = QcParser.parseText(
+        `$sequence "BindPose" {
+    "screen_button_anims/BindPose.smd"
+    fadein 0.2
+    fadeout 0.2
+    fps 30
+}`,
+    );
+    const ctx = doc.commands.find((c) => c.command === QcCommand.Sequence)!.content as QcCommandContext_Sequence;
+    expect(ctx).toBeDefined();
+    expect(ctx.name).toBe("BindPose");
+    expect(ctx.references).toBeDefined();
+    expect(ctx.references).toHaveLength(1);
+    expect(ctx.references[0]).toBe("screen_button_anims/BindPose.smd");
+    expect(ctx.fps).toBe(30);
+    expect(ctx.fadeIn).toBe(0.2);
+    expect(ctx.fadeOut).toBe(0.2);
+});
+
+test("Qc Command $sequence - door01_left", () => {
+    const doc = QcParser.parseText(`$sequence "openbar" "anims/bar_open" fps 30 weightlist bar hidden`);
+    const ctx = doc.commands.find((c) => c.command === QcCommand.Sequence)!.content as QcCommandContext_Sequence;
+    expect(ctx).toBeDefined();
+    expect(ctx.name).toBe("openbar");
+    expect(ctx.references).toBeDefined();
+    expect(ctx.references).toHaveLength(1);
+    expect(ctx.references[0]).toBe("anims/bar_open");
+    expect(ctx.fps).toBe(30);
+    expect(ctx.hidden).toBe(true);
+    expect(ctx.weightList).toBe("bar");
+});

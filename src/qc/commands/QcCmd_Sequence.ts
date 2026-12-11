@@ -52,6 +52,9 @@ export interface QcCommandContext_Sequence extends QcCommandContext {
     worldRelative?: boolean;
     realTime?: boolean;
     fps?: number;
+    fadeIn?: number;
+    fadeOut?: number;
+    weightList?: string;
 
     frames?: { start: number; end: number };
 }
@@ -100,6 +103,12 @@ export function parseSequence(tokens: QcToken[]): QcCommandContext_Sequence | un
             result.worldRelative = true;
         } else if (str === "realtime") {
             result.realTime = true;
+        } else if (str === "fadein") {
+            c.nextToken();
+            result.fadeIn = c.getTokenFloat();
+        } else if (str === "fadeout") {
+            c.nextToken();
+            result.fadeOut = c.getTokenFloat();
         } else if (str === "frames" || str === "frame") {
             c.nextToken();
             const start = c.getTokenInt();
@@ -154,6 +163,9 @@ export function parseSequence(tokens: QcToken[]): QcCommandContext_Sequence | un
         } else if (str === "fps") {
             c.nextToken();
             result.fps = c.getTokenFloat();
+        } else if (str === "weightlist") {
+            c.nextToken();
+            result.weightList = c.getTokenString();
         } else if (str) {
             result.references.push(str);
         }
